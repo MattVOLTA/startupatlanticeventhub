@@ -6,6 +6,17 @@
   NODE_VERSION = "22.18.0"
   NPM_VERSION = "10.9.3"
 
+# These pages live inside the app, so opening their address must load the app.
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
