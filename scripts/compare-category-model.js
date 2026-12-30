@@ -10,9 +10,8 @@ import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY;
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_MODEL = process.env.OPENAI_CATEGORY_MODEL || process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const OPENAI_REASONING_EFFORT = process.env.OPENAI_REASONING_EFFORT || 'none';
 const EVENT_LIMIT = process.env.EVENT_LIMIT ? Number.parseInt(process.env.EVENT_LIMIT, 10) : undefined;
@@ -26,7 +25,7 @@ const MAX_OUTPUT_TOKENS = process.env.OPENAI_MAX_OUTPUT_TOKENS
 
 if (!SUPABASE_URL || !SUPABASE_KEY || !OPENAI_API_KEY) {
   console.error(
-    'Missing VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY or SUPABASE_SERVICE_ROLE_KEY, and OPENAI_API_KEY or VITE_OPENAI_API_KEY',
+    'Missing VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, and OPENAI_API_KEY',
   );
   process.exit(1);
 }
