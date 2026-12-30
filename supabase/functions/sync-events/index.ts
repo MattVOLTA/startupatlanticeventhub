@@ -1,14 +1,8 @@
 /**
- * Scheduled Eventbrite -> Supabase sync plus OpenAI interest analysis.
- *
- * Required production secrets:
- *   EVENTBRITE_TOKEN, OPENAI_API_KEY, CRON_SECRET, SUPABASE_SERVICE_ROLE_KEY
- *
- * Optional secrets:
- *   OPENAI_CATEGORY_MODEL (default: gpt-5.4-mini)
- *   MAX_ANALYZE_EVENTS (default: 50)
- *   ALLOW_SYNC_WITHOUT_SECRET=true (local dev only)
+ * Scheduled Eventbrite sync. The private database release state chooses the
+ * classifier. See docs/event-discovery.md for trial, publication and reversal.
  */
+import { processDiscovery } from "./decision.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 
 const corsHeaders = {
@@ -73,6 +67,7 @@ interface EventRow {
 
 type AnalysisEvent = EventRow & {
   organization_name?: string;
+  revision?: string;
 };
 
 interface Interest {
@@ -83,11 +78,11 @@ interface Interest {
 
 interface RequestBody {
   dryRun?: boolean;
+  resumeEpoch?: string;
   analyze?: boolean;
   sync?: boolean;
   maxAnalyzeEvents?: number;
   analysisBatchSize?: number;
-  analyzeRecentEventsLimit?: number;
   maxOrganizations?: number;
 }
 
@@ -199,8 +194,8 @@ async function fetchStructuredContent(
       .join("\n\n");
 
     return textContent || null;
-  } catch (error) {
-    console.error(`structured_content ${eventId}:`, error);
+  } catch {
+    console.error("Structured content unavailable");
     return null;
   }
 }
@@ -235,8 +230,7 @@ async function fetchAllEventbriteEvents(
 
     if (!response.ok) {
       if (response.status === 404) return [];
-      console.error(`Eventbrite ${organizerId} page ${page}: ${response.status}`);
-      return [];
+      throw new Error("Eventbrite listings unavailable");
     }
 
     const data = await response.json();
@@ -266,7 +260,9 @@ async function mapInChunks<T, R>(
 async function validateEventbriteToken(token: string): Promise<boolean> {
   const response = await fetch("https://www.eventbriteapi.com/v3/users/me/", {
     headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(12000),
   });
+  await response.body?.cancel();
   return response.ok;
 }
 
@@ -366,10 +362,11 @@ async function syncEvents(
   eventbriteToken: string,
   log: string[],
   options: { dryRun: boolean; maxOrganizations?: number },
-): Promise<{ changedEvents: AnalysisEvent[]; upserted: number; cancelledRemoved: number }> {
+): Promise<{ changedEvents: AnalysisEvent[]; upserted: number; cancelledRemoved: number; importFailed: boolean }> {
   const changedEvents: AnalysisEvent[] = [];
   let upserted = 0;
   let cancelledRemoved = 0;
+  let importFailed = false;
 
   if (options.dryRun) {
     log.push("Dry run: database writes are disabled.");
@@ -413,6 +410,14 @@ async function syncEvents(
         eventChanged(existing.get(String(event.id)), event)
       );
 
+      if (changed.length && !options.dryRun) {
+        const { error: upsertError } = await supabase
+          .from("events")
+          .upsert(changed as unknown as Array<Record<string, unknown>>, { onConflict: "id" });
+        if (upsertError) throw upsertError;
+        upserted += changed.length;
+      }
+
       if (changed.length) {
         changedEvents.push(
           ...changed
@@ -421,14 +426,6 @@ async function syncEvents(
             )
             .map((event) => ({ ...event, organization_name: org.name })),
         );
-      }
-
-      if (changed.length && !options.dryRun) {
-        const { error: upsertError } = await supabase
-          .from("events")
-          .upsert(changed as unknown as Array<Record<string, unknown>>, { onConflict: "id" });
-        if (upsertError) throw upsertError;
-        upserted += changed.length;
       }
 
       cancelledRemoved += await removeCancelledEventsForOrg(
@@ -440,16 +437,15 @@ async function syncEvents(
       );
 
       log.push(`${org.name}: ${changed.length} new or changed events`);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      log.push(`${org.name}: ${msg}`);
-      console.error(org.name, error);
+    } catch {
+      importFailed = true;
+      log.push(`${org.name}: import failed`);
     }
 
     await delay(150);
   }
 
-  return { changedEvents, upserted, cancelledRemoved };
+  return { changedEvents, upserted, cancelledRemoved, importFailed };
 }
 
 function buildSystemPrompt(interests: Interest[]): string {
@@ -550,7 +546,7 @@ async function analyzeEventBatch(
   openAiKey: string,
   model: string,
   reasoningEffort: string,
-): Promise<Array<{ event: EventRow; interestNames: string[] }>> {
+): Promise<Array<{ event: AnalysisEvent; interestNames: string[] }>> {
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
@@ -580,8 +576,7 @@ async function analyzeEventBatch(
   });
 
   if (!response.ok) {
-    const details = await response.text();
-    throw new Error(`OpenAI ${response.status}: ${details.slice(0, 500)}`);
+    throw new Error(`OpenAI ${response.status}`);
   }
 
   const json = await response.json();
@@ -629,35 +624,6 @@ function toPromptEvent(event: AnalysisEvent) {
   };
 }
 
-async function saveEventInterests(
-  supabase: Supabase,
-  eventId: string,
-  interestNames: string[],
-  interests: Interest[],
-): Promise<number> {
-  const { error: deleteError } = await supabase
-    .from("event_interests")
-    .delete()
-    .eq("event_id", eventId);
-
-  if (deleteError) throw deleteError;
-
-  const interestIdByName = new Map(interests.map((interest) => [interest.name, interest.id]));
-  const rows = interestNames
-    .map((name) => interestIdByName.get(name))
-    .filter((id): id is string => !!id)
-    .map((interestId) => ({
-      event_id: eventId,
-      interest_id: interestId,
-    }));
-
-  if (!rows.length) return 0;
-
-  const { error: insertError } = await supabase.from("event_interests").insert(rows);
-  if (insertError) throw insertError;
-  return rows.length;
-}
-
 function chunksOf<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < items.length; i += size) {
@@ -675,9 +641,13 @@ async function analyzeChangedEvents(
   maxEvents: number,
   batchSize: number,
   log: string[],
-  dryRun: boolean,
+  epoch: string,
 ): Promise<{ analyzed: number; analysisErrors: number; interestRows: number }> {
-  const interests = await getInterests(supabase);
+  const interests = await getInterests(supabase).catch(() => []);
+  if (!interests.length) {
+    log.push("Legacy interests unavailable.");
+    return {analyzed: 0, analysisErrors: events.length, interestRows: 0};
+  }
   const limitedEvents = events.slice(0, maxEvents);
   let analyzed = 0;
   let analysisErrors = 0;
@@ -691,47 +661,28 @@ async function analyzeChangedEvents(
     try {
       const results = await analyzeEventBatch(batch, interests, openAiKey, model, reasoningEffort);
       for (const { event, interestNames } of results) {
-        if (!dryRun) {
-          interestRows += await saveEventInterests(supabase, event.id, interestNames, interests);
+        if (!interestNames.length) {
+          analysisErrors++;
+          continue;
         }
-        analyzed += 1;
-        log.push(`${event.name}: ${interestNames.length ? interestNames.join(", ") : "no interests"}`);
+        const { data, error } = await supabase.rpc("discovery_baseline", {
+          occurrence: event.id, source_revision: event.revision, expected_epoch: epoch,
+          names: interestNames,
+        });
+        if (error || !data) {
+          analysisErrors++;
+          continue;
+        }
+        interestRows += interestNames.length;
+        analyzed++;
       }
-    } catch (error) {
+    } catch {
       analysisErrors += batch.length;
-      const msg = error instanceof Error ? error.message : String(error);
-      log.push(`Analysis batch failed (${batch.length} events): ${msg}`);
-      console.error("analysis batch", error);
+      log.push(`Legacy analysis failed (${batch.length} events)`);
     }
   }
 
   return { analyzed, analysisErrors, interestRows };
-}
-
-async function fetchRecentEventsForDryRunAnalysis(
-  supabase: Supabase,
-  limit: number,
-): Promise<AnalysisEvent[]> {
-  const since = new Date();
-  since.setMonth(since.getMonth() - 6);
-
-  const { data, error } = await supabase
-    .from("events")
-    .select(
-      "id,name,description,detailed_summary,start_date,end_date,url,status,is_online,is_free,is_shareable,venue_name,venue_address,venue_city,logo_url,organization_id,organizations(name)",
-    )
-    .eq("is_shareable", true)
-    .gte("start_date", since.toISOString())
-    .order("updated_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw error;
-  return ((data || []) as Array<EventRow & { organizations?: { name?: string } }>).map((
-    event,
-  ) => ({
-    ...event,
-    organization_name: event.organizations?.name || "",
-  }));
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
@@ -751,17 +702,16 @@ Deno.serve(async (req) => {
   }
 
   const cronSecret = Deno.env.get("CRON_SECRET");
-  const allowUnauth = Deno.env.get("ALLOW_SYNC_WITHOUT_SECRET") === "true";
   const headerSecret = req.headers.get("x-cron-secret");
 
-  if (!cronSecret && !allowUnauth) {
+  if (!cronSecret) {
     return jsonResponse({
       error:
-        "Set CRON_SECRET (Edge secret) or ALLOW_SYNC_WITHOUT_SECRET=true for local dev only",
+        "Scheduled access is not configured",
     }, 500);
   }
 
-  if (cronSecret && headerSecret !== cronSecret) {
+  if (headerSecret !== cronSecret) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
@@ -770,11 +720,17 @@ Deno.serve(async (req) => {
     try {
       body = await req.json();
     } catch {
-      body = {};
+      return jsonResponse({error:"Invalid request"},400);
     }
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return jsonResponse({error:"Invalid request"},400);
 
-  const syncEnabled = body.sync !== false;
+  if ("analyzeRecentEventsLimit" in body) {
+    return jsonResponse({
+      error: "analyzeRecentEventsLimit is no longer supported. Use dryRun without it for a no-charge import preview.",
+    }, 400);
+  }
+  const syncEnabled = !body.resumeEpoch && body.sync !== false;
   const analyzeEnabled = body.analyze !== false;
   const dryRun = body.dryRun === true;
   const eventbriteToken = Deno.env.get("EVENTBRITE_TOKEN");
@@ -794,61 +750,86 @@ Deno.serve(async (req) => {
     }, 500);
   }
 
-  if (syncEnabled && !eventbriteToken) {
-    return jsonResponse({ error: "Missing EVENTBRITE_TOKEN" }, 500);
-  }
-
-  if (analyzeEnabled && !dryRun && !openAiKey) {
-    return jsonResponse({ error: "Missing OPENAI_API_KEY" }, 500);
-  }
-
-  if (syncEnabled && eventbriteToken && !(await validateEventbriteToken(eventbriteToken))) {
-    return jsonResponse({ error: "Invalid Eventbrite token" }, 502);
-  }
-
-  const supabase = createClient(supabaseUrl, serviceRole);
+  const supabase = createClient(supabaseUrl, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } });
   const started = Date.now();
   const log: string[] = [];
 
   try {
-    log.push("Starting scheduled event sync and analysis.");
-    const syncResult = syncEnabled && eventbriteToken
-      ? await syncEvents(supabase, eventbriteToken, log, {
-        dryRun,
-        maxOrganizations: body.maxOrganizations,
-      })
-      : { changedEvents: [], upserted: 0, cancelledRemoved: 0 };
-
-    const analysisEvents = body.analyzeRecentEventsLimit && dryRun
-      ? await fetchRecentEventsForDryRunAnalysis(supabase, body.analyzeRecentEventsLimit)
-      : syncResult.changedEvents;
-
-    if (body.analyzeRecentEventsLimit && dryRun) {
-      log.push(`Dry run: analyzing ${analysisEvents.length} recent existing events for verification.`);
+    const { data: state, error: stateError } = await supabase.from("discovery_state").select("mode,epoch").single();
+    if (stateError || !state) throw new Error("Release state unavailable");
+    if (body.resumeEpoch && body.resumeEpoch !== state.epoch) return jsonResponse({ok:false,stale:true},409);
+    // The daily classification pass depends on committed rows, never on the
+    // availability of Eventbrite or the success of today's import.
+    let syncResult: Awaited<ReturnType<typeof syncEvents>> = {
+      changedEvents: [], upserted: 0, cancelledRemoved: 0, importFailed: false,
+    };
+    if (syncEnabled) {
+      try {
+        if (!eventbriteToken || !(await validateEventbriteToken(eventbriteToken))) {
+          throw new Error("Eventbrite unavailable");
+        }
+        if (!dryRun) {
+          const { error } = await supabase.rpc("discovery_snapshot");
+          if (error) throw new Error("Could not preserve existing assignments");
+        }
+        syncResult = await syncEvents(supabase, eventbriteToken, log, {
+          dryRun, maxOrganizations: body.maxOrganizations,
+        });
+      } catch {
+        syncResult.importFailed = true;
+        log.push("Import unavailable. Existing committed listings remain eligible.");
+      }
     }
 
-    const analysisResult = analyzeEnabled && openAiKey && analysisEvents.length
-      ? await analyzeChangedEvents(
-        supabase,
-        analysisEvents,
-        openAiKey,
-        model,
-        reasoningEffort,
-        maxAnalyzeEvents,
-        analysisBatchSize,
-        log,
-        dryRun,
-      )
-      : { analyzed: 0, analysisErrors: 0, interestRows: 0 };
+    const analyze = analyzeEnabled && !dryRun;
+    let analysisResult = { analyzed: 0, analysisErrors: 0, interestRows: 0 };
+    if (analyze && !body.resumeEpoch && state.mode !== "live") {
+      // Read committed public inputs, including revisions missed during a reversal.
+      const snapshot = await supabase.rpc("discovery_snapshot");
+      const legacy = await supabase.rpc("discovery_legacy_due").limit(maxAnalyzeEvents);
+      if (snapshot.error || legacy.error || !openAiKey) {
+        log.push("Legacy comparison unavailable.");
+      } else {
+        const pending = (legacy.data || []) as Array<{listing:AnalysisEvent;revision:string}>;
+        if (pending.length) analysisResult = await analyzeChangedEvents(
+          supabase, pending.map(({listing,revision})=>({...listing,revision})),
+          openAiKey,model,reasoningEffort,maxAnalyzeEvents,analysisBatchSize,log,state.epoch,
+        );
+      }
+    }
+    let discovery;
+    let resumed = false;
+    if (analyze && state.mode !== "legacy") {
+      const key = Deno.env.get("GEMINI_API_KEY");
+      discovery = await processDiscovery(supabase,{key,epoch:state.epoch,deadline:started+90000});
+      if (key && discovery.due > 0 && Date.now() >= started+90000) {
+        // Never re-import or restart legacy work from a continuation. Initiate it
+        // while this worker can still dispatch and leave the request to Edge Runtime.
+        const continuation = fetch(supabaseUrl+"/functions/v1/sync-events",{
+          method:"POST", redirect:"error",
+          headers:{"Content-Type":"application/json","x-cron-secret":cronSecret},
+          body:JSON.stringify({resumeEpoch:state.epoch}),
+        }).then(async response=>{
+          if(!response.ok)console.error("Discovery continuation failed",response.status);
+          await response.body?.cancel();
+        }).catch(()=>console.error("Discovery continuation unavailable"));
+        const runtime = (globalThis as {EdgeRuntime?:{waitUntil:(p:Promise<void>)=>void}}).EdgeRuntime;
+        if (runtime) runtime.waitUntil(continuation);
+        else await continuation;
+        resumed = true;
+      }
+    }
 
     const durationMs = Date.now() - started;
     log.push(`Completed in ${durationMs}ms.`);
 
     return jsonResponse({
-      ok: true,
+      ok: !syncResult.importFailed,
+      importFailed: syncResult.importFailed,
       dryRun,
-      model,
-      reasoningEffort,
+      mode: state.mode,
+      discovery,
+      resumed,
       durationMs,
       upserted: syncResult.upserted,
       changedEvents: syncResult.changedEvents.length,
@@ -858,9 +839,7 @@ Deno.serve(async (req) => {
       interestRows: analysisResult.interestRows,
       log,
     });
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error(error);
-    return jsonResponse({ ok: false, error: msg, log }, 500);
+  } catch {
+    return jsonResponse({ ok: false, error: "Scheduled processing failed", log }, 500);
   }
 });

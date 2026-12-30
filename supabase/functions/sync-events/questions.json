@@ -1,0 +1,218 @@
+{
+  "interest_0": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Artificial intelligence tools, systems, adoption, or applications. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "A material part of the event involves learning about, seeing, building or using AI.",
+      "false_description": "AI is incidental, only in a speaker bio, or absent."
+    }
+  },
+  "interest_1": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Forming partnerships or building a professional community. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "The event is designed to build ongoing peer relationships, connect attendees with ecosystem partners or enable business collaborations.",
+      "false_description": "The only connection is a presenter, a sponsor, or a routine opportunity for questions."
+    }
+  },
+  "interest_2": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Sales, finding customers, customer discovery and acquisition. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Attendees learn to identify or validate customer needs, find prospects, present or sell to customers, convert leads or meet prospective buyers directly.",
+      "false_description": "General growth, market expansion, branding or socializing alone without a clear customer or selling activity."
+    }
+  },
+  "interest_3": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Cybersecurity, privacy or data protection. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "There is practical or substantive content on securing systems, protecting data, or privacy compliance.",
+      "false_description": "Security refers to physical security or the sector of a participant."
+    }
+  },
+  "interest_4": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Business decisions based on data or performance metrics. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Attendees work with, or learn to use, analytics, measurement, research data or performance indicators to guide decisions.",
+      "false_description": "Data, insights, technology or efficiency are mentioned without an analytical activity."
+    }
+  },
+  "interest_5": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Diversity, equity, inclusion or access for underrepresented founders. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "A dedicated program removes participation barriers for an underrepresented founder group, or the content covers equity, access or inclusive practices.",
+      "false_description": "Only a speaker identity, a generic welcome or an accessibility notice indicates inclusion."
+    }
+  },
+  "interest_6": {
+    "type": "noul",
+    "instructions": "Does the event offer business finance advice OR explain how a business can access financial support or investors? One explicit agenda item qualifies even if finance is a secondary topic.",
+    "criteria": {
+      "true_description": "Include business banking consultations, cash flow or financial planning, loan readiness, grants, tax credits, raising capital, overviews of financial support programs, and learning about opportunities to connect with investors or funding partners.",
+      "false_description": "Exclude fees, sponsorship, travel discounts, investor names in bios, generic networking, and references to growth or business support with no explicit financing or banking content."
+    }
+  },
+  "interest_7": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Building hardware, connected devices or physical technology products. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "The program includes hardware design, prototyping, manufacturing, or Internet of Things products.",
+      "false_description": "Only the host or attendees work in a hardware industry."
+    }
+  },
+  "interest_8": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Intellectual property (IP), inventions and ownership rights. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "This covers identifying, protecting, licensing or managing patents, intellectual property, trade secrets, copyright or trademarks.",
+      "false_description": "Only a generic reference to innovation or technology."
+    }
+  },
+  "interest_9": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Legal obligations, rights or regulatory requirements. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Subjects include business registration and structure, contracts, IP law, tax rules, compliance or regulatory changes.",
+      "false_description": "Only administrative event terms or incidental references to regulations."
+    }
+  },
+  "interest_10": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Life sciences, health innovation, biotech or medical technology. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "There is sector-specific content, an industry program or a professional gathering specifically for this sector.",
+      "false_description": "General wellness, or health is mentioned solely because of a sponsor."
+    }
+  },
+  "interest_11": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Marketing, brand positioning or customer outreach. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Attendees learn or practice promotion, brand development, marketing strategy, messaging, channels or campaigns.",
+      "false_description": "Simply having a product, exhibiting, finding customers, or selling without a marketing activity."
+    }
+  },
+  "interest_13": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Planning, running or scaling business operations. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Business plans, operational processes, automation, managing growth, organizational systems or day-to-day business efficiency are substantive topics.",
+      "false_description": "General business support or individual productivity without operational content."
+    }
+  },
+  "interest_14": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Pitching, storytelling, presentations or public speaking. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "There is a pitch opportunity or attendees work on storytelling, presentation skills or communicating a business vision.",
+      "false_description": "Speakers make presentations or attendees see demos with no pitch or storytelling activity."
+    }
+  },
+  "interest_15": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Product development, prototyping or testing an MVP. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Topics include designing or iterating a product, testing prototypes, gathering product feedback or building a minimum viable product.",
+      "false_description": "Only finished products are shown, or business startups are discussed generally."
+    }
+  },
+  "interest_16": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? People management, team culture or workplace wellbeing. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "Topics include hiring, workforce development, retention, team practices, resilience or wellbeing specifically for people at work.",
+      "false_description": "A generic personal development or recreational activity without a workplace connection."
+    }
+  },
+  "interest_17": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Technology adoption, innovation or commercialization. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "A concrete technology, such as AI, digital tools, automation or scientific innovation, is studied, demonstrated, commercialized or applied.",
+      "false_description": "An event is merely held online, hosted by a tech company or aimed at innovative businesses."
+    }
+  },
+  "interest_18": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Starting a business. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "The event helps aspiring founders take initial steps to launch a business, choose a legal structure, register a company or develop a first business plan.",
+      "false_description": "It is only aimed at startups or concerns operating or growing an existing company."
+    }
+  },
+  "interest_19": {
+    "type": "noul",
+    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Export and market expansion. A single clear agenda item qualifies.",
+    "criteria": {
+      "true_description": "The event supports selling into new geographic markets, trade missions, trade shows for market entry, exporting, or international buyer access.",
+      "false_description": "It only relates to sales in general, is held in another place, or has international speakers without a market entry opportunity."
+    }
+  },
+  "format_0": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Workshop. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "The listing advertises a workshop, practical training or a facilitated session for learning or practising a specific skill. An online workshop qualifies.",
+      "false_description": "It is just a talk, general information session, exercise class, consultation, showcase, or social gathering without workshop activity."
+    }
+  },
+  "format_1": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Office Hours. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "Participants can have a one-to-one or small-group advisory consultation or drop-in time with an expert, coach, mentor, or organization.",
+      "false_description": "Only a general question period, panel or open workspace is provided."
+    }
+  },
+  "format_2": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Webinar. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "It is an online presentation, virtual seminar, live online educational workshop or online information session with a speaker or instructor.",
+      "false_description": "A website link or online registration alone, private calls, or no indication that educational content is delivered online."
+    }
+  },
+  "format_3": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Trade Mission. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "The opportunity is to join an organized business delegation, a group exhibition or pavilion representing a region at an external trade show, or a market visit with buyer meetings. Applications to participate count.",
+      "false_description": "Ordinary independent conference attendance, a talk about exporting, or a local meetup without organized market access."
+    }
+  },
+  "format_4": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Conference. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "Participants attend a conference, convention, summit or congress with a program of sessions or speakers. A conference within a trade mission can qualify.",
+      "false_description": "A single panel, workshop, mixer, trade exhibition alone, or a venue called a convention centre without a conference program."
+    }
+  },
+  "format_5": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Networking. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "A meetup, mixer, social or a dedicated activity enabling introductions, business matchmaking or peer connections is explicitly offered. It can be one part of the agenda.",
+      "false_description": "Only incidental contact, attending together, speaker Q&A, or a lesson about networking without an actual networking opportunity."
+    }
+  },
+  "format_6": {
+    "type": "noul",
+    "instructions": "Does this event offer the following format, either alone or alongside other formats? Accelerator or Cohort. Use the activity described in the listing.",
+    "criteria": {
+      "true_description": "An accelerator, incubator, or structured program with a group progressing through multiple sessions together is offered. Applications to join such programs qualify.",
+      "false_description": "Repeated standalone events, a single session, or a presentation by an accelerator without a shared program."
+    }
+  },
+  "format_7": {
+    "type": "noul",
+    "instructions": "Is an informal shared activity, community drop-in or group wellbeing session a main reason to attend?",
+    "criteria": {
+      "true_description": "Participants have dedicated time for informal co-working, recreation, a group fitness or wellbeing class, or a shared social activity for its own sake.",
+      "false_description": "A professional networking mixer, business introductions, trade show, educational workshop or conference alone. Incidental refreshments, breaks and brief warm-ups do not qualify."
+    }
+  }
+}
