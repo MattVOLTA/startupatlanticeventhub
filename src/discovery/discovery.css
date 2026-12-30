@@ -1,0 +1,792 @@
+.discovery * {
+  box-sizing: border-box;
+}
+.discovery {
+  margin: 0;
+  background: #f2f6f5;
+  color: #103f45;
+  font:
+    15px/1.4 'Avenir Next',
+    system-ui,
+    sans-serif;
+  --ocean: #004851;
+  --mint: #e0f4ee;
+  --yellow: #f1b434;
+  --line: #d7e3e1;
+  --muted: #506a6f;
+}
+.discovery button,
+.discovery a,
+.discovery input {
+  font: inherit;
+  color: inherit;
+}
+.discovery button,
+.discovery a {
+  cursor: pointer;
+}
+.discovery button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+}
+.discovery a {
+  text-decoration: none;
+}
+.discovery svg {
+  vertical-align: middle;
+  flex: none;
+}
+/* A filter on the title would shrink its full-card link to the text on hover. */
+.discovery button:hover,
+.discovery a:not(.title):hover {
+  filter: brightness(0.94);
+}
+.discovery :focus-visible {
+  outline: 3px solid #e68433;
+  outline-offset: 2px;
+}
+.discovery .wrap {
+  width: min(1220px, 93%);
+  margin: auto;
+}
+.discovery .row,
+.discovery nav,
+.discovery .brand,
+.discovery .find,
+.discovery .switch,
+.discovery .chooser,
+.discovery .actions,
+.discovery .meta,
+.discovery .tags,
+.discovery .x,
+.discovery .button,
+.discovery .navmonth,
+.discovery .count,
+.discovery .summary,
+.discovery .active {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.discovery .row,
+.discovery nav,
+.discovery .actions,
+.discovery .navmonth,
+.discovery .summary {
+  justify-content: space-between;
+}
+.discovery header {
+  background: var(--ocean);
+  color: white;
+  padding: 22px 0 30px;
+}
+.discovery nav {
+  gap: 22px;
+}
+.discovery .brand {
+  gap: 20px;
+}
+.discovery .brand svg {
+  width: 158px;
+  height: auto;
+}
+.discovery .brand strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  border-left: 1px solid #ffffff55;
+  padding-left: 20px;
+  white-space: nowrap;
+}
+.discovery .find {
+  background: #fff;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  height: 46px;
+  padding: 0 14px;
+  color: var(--ocean);
+  width: min(45%, 445px);
+}
+.discovery .find input {
+  flex: 1;
+  width: 10px;
+  border: 0;
+  background: none;
+  outline: none;
+}
+.discovery .find:focus-within {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+.discovery input::placeholder {
+  color: #637a7a;
+}
+.discovery #groups {
+  position: relative;
+}
+.discovery .chooser {
+  margin-top: 24px;
+  gap: 10px;
+}
+.discovery .group {
+  flex: 1;
+}
+.discovery .trigger,
+.discovery .mobile {
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #ffffff5c;
+  background: #ffffff0d;
+  border-radius: 8px;
+  font-size: 15px;
+  min-height: 46px;
+}
+.discovery .trigger:hover,
+.discovery .trigger[aria-expanded='true'] {
+  background: #ffffff22;
+}
+.discovery .trigger.chosen,
+.discovery .mobile.chosen {
+  background: #e0f4ee;
+  color: var(--ocean);
+  border-color: #e0f4ee;
+}
+.discovery .trigger > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.discovery .badge {
+  background: var(--ocean);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 2px 7px;
+}
+.discovery .summary {
+  padding: 26px 0 19px;
+}
+.discovery h1,
+.discovery h2,
+.discovery h3,
+.discovery p {
+  margin: 0;
+}
+.discovery h1 {
+  font-size: 27px;
+  letter-spacing: -0.9px;
+  line-height: 1.3;
+}
+.discovery h2 {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+.discovery small,
+.discovery .hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.discovery .switch {
+  border-radius: 9px;
+  background: #fff;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+}
+.discovery .switch button {
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.discovery .switch button[aria-pressed='true'],
+.discovery .button.primary {
+  background: var(--ocean);
+  color: white;
+}
+.discovery .active {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.discovery .active:not(:empty) {
+  padding-top: 19px;
+}
+.discovery .chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #dbeeea;
+  border-radius: 30px;
+  padding: 7px 11px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.discovery .chip:hover {
+  background: #c7e4df;
+}
+.discovery .link {
+  color: var(--ocean);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 7px;
+  font-size: 14px;
+}
+.discovery .link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.discovery #results.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.discovery .card,
+.discovery .box {
+  background: white;
+  border-radius: 13px;
+  box-shadow: 0 2px 4px #043e4310;
+  border: 1px solid #dfe8e6;
+  overflow: hidden;
+}
+.discovery .card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.discovery .teaser {
+  font-size: 14px;
+  color: #476366;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.discovery .card {
+  cursor: pointer;
+}
+.discovery .card .title:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.discovery .card .title {
+  display: block;
+}
+.discovery .card .more,
+.discovery .card .button {
+  position: relative;
+}
+.discovery .card:hover {
+  box-shadow: 0 5px 18px #093e461c;
+}
+.discovery .hero {
+  aspect-ratio: 2.25;
+  background: linear-gradient(115deg, #144b5d, #347e89);
+  position: relative;
+  overflow: hidden;
+}
+.discovery .hero img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.discovery .hero .fallback {
+  position: absolute;
+  color: #d1f7e7;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+.discovery .body {
+  padding: 19px 20px 17px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.discovery .date,
+.discovery .meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.discovery .place {
+  font-size: 13px;
+  color: #506a6f;
+  overflow-wrap: anywhere;
+}
+.discovery .date {
+  font-weight: 650;
+  color: #176a67;
+}
+.discovery .meta {
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.discovery .meta b {
+  font-weight: 600;
+}
+.discovery .title {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  line-height: 1.22;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.discovery .title:hover {
+  text-decoration: underline;
+}
+.discovery .org {
+  font-size: 14px;
+  color: var(--muted);
+}
+.discovery .tags {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 3px 0 7px;
+}
+.discovery .tag {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #205d57;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--mint);
+}
+.discovery .tag.format {
+  background: #e5eff7;
+  color: #245372;
+}
+.discovery .tag.more {
+  background: #edf1f0;
+  color: var(--muted);
+}
+.discovery .actions {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #e2eae9;
+}
+.discovery .button,
+.discovery .x {
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: #123d40;
+}
+.discovery .x {
+  background: transparent;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+}
+.discovery .x:hover,
+.discovery .option:hover,
+.discovery .day:hover {
+  background: #eaf4f2;
+}
+.discovery .mobile {
+  display: none;
+}
+.discovery dialog {
+  border: 0;
+  color: inherit;
+  background: white;
+  max-height: 90dvh;
+  border-radius: 16px;
+  padding: 0;
+  width: min(95%, 540px);
+  box-shadow: 0 20px 100px #002c3455;
+}
+.discovery dialog::backdrop {
+  background: #00273180;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.discovery .popover {
+  position: absolute;
+  background: white;
+  color: var(--ocean);
+  z-index: 5;
+  width: min(370px, 95vw);
+  top: calc(100% + 8px);
+  border-radius: 12px;
+  box-shadow: 0 8px 36px #00293233;
+  border: 1px solid var(--line);
+}
+.discovery .panehead,
+.discovery .panefoot {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.discovery .panefoot {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.discovery .options {
+  padding: 7px 10px;
+  max-height: min(40vh, 390px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.discovery .option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.discovery .option small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.discovery .option:has(:checked) {
+  background: #e4f5ef;
+  font-weight: 600;
+}
+.discovery .option input {
+  accent-color: #006056;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+.discovery .panehead {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 3;
+}
+.discovery .panel {
+  padding: 20px;
+  display: grid;
+  gap: 15px;
+}
+.discovery .panel p {
+  overflow-wrap: anywhere;
+}
+.discovery .sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.discovery .sections {
+  overflow: auto;
+}
+.discovery .sections details {
+  border-bottom: 1px solid var(--line);
+}
+.discovery summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 17px 20px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.discovery summary::-webkit-details-marker {
+  display: none;
+}
+.discovery details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.discovery .sections .options {
+  max-height: none;
+  overflow: visible;
+}
+.discovery .empty {
+  padding: 60px 24px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.discovery .daygrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: #dce8e5;
+}
+.discovery .day,
+.discovery .dow {
+  padding: 9px;
+  background: #fff;
+  min-height: 106px;
+  text-align: left;
+  align-content: start;
+  display: grid;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.discovery .dow {
+  color: var(--muted);
+  background: #f4f9f8;
+  text-align: center;
+  min-height: 0;
+  font-size: 13px;
+}
+.discovery .day.blank {
+  background: #f7faf9;
+}
+.discovery .day span {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--mint);
+  padding: 3px;
+  border-radius: 4px;
+}
+.discovery .day span.num {
+  display: none;
+}
+.discovery .navmonth {
+  padding: 14px;
+}
+.discovery .navmonth h2 {
+  text-align: center;
+}
+.discovery .slot {
+  text-align: left;
+  padding: 13px;
+  background: #eef6f4;
+  border-radius: 8px;
+  display: grid;
+  gap: 5px;
+}
+.discovery .slot small {
+  font-weight: 500;
+}
+.discovery button:disabled {
+  cursor: default;
+}
+.discovery button[hidden],
+.discovery [hidden] {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  .discovery #results.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .discovery .trigger {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .discovery .trigger span > svg {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .discovery .chooser {
+    display: none;
+  }
+  .discovery .mobile {
+    display: flex;
+    width: auto;
+  }
+  .discovery .wrap {
+    width: 92%;
+  }
+  .discovery nav {
+    gap: 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .discovery .brand {
+    grid-column: 1/-1;
+    gap: 14px;
+  }
+  .discovery .brand svg {
+    width: 135px;
+  }
+  .discovery .brand strong {
+    font-size: 20px;
+    padding-left: 14px;
+  }
+  .discovery .find {
+    width: 100%;
+    min-width: 0;
+  }
+  .discovery header {
+    padding: 16px 0 18px;
+  }
+  .discovery h1 {
+    font-size: 21px;
+  }
+  .discovery .switch button {
+    padding: 9px;
+  }
+  .discovery .summary {
+    padding: 20px 0 15px;
+  }
+  .discovery .switch button span {
+    display: none;
+  }
+  .discovery .sheet {
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 94dvh;
+  }
+  .discovery .sheet .panefoot {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .discovery .sections {
+    min-height: 45dvh;
+  }
+  .discovery .day {
+    min-height: 66px;
+    padding: 5px;
+  }
+  .discovery .day span {
+    display: none;
+  }
+  .discovery .day span.num {
+    display: block;
+    text-align: center;
+  }
+  .discovery .dow {
+    padding: 7px 0;
+  }
+  .discovery .navmonth h2 {
+    font-size: 18px;
+  }
+  .discovery .active .chip {
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .discovery #results.grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .discovery .body {
+    padding: 16px;
+  }
+  .discovery .title {
+    font-size: 20px;
+  }
+  .discovery .brand strong {
+    font-size: 19px;
+  }
+  .discovery .mobile {
+    padding: 10px 13px;
+  }
+  .discovery .find {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .discovery nav {
+    gap: 13px 9px;
+  }
+  .discovery .tag {
+    font-size: 12px;
+  }
+  .discovery .panefoot {
+    padding: 14px;
+  }
+  .discovery .button {
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 365px) {
+  .discovery .summary h1 {
+    font-size: 18px;
+  }
+  .discovery .brand svg {
+    width: 120px;
+  }
+}
+.discovery {
+  min-height: 100vh;
+  padding-bottom: 36px;
+}
+.discovery dialog {
+  margin: auto;
+}
+.discovery .sheet[open] {
+  margin: auto auto 0;
+}
+.discovery .tag,
+.discovery .option,
+.discovery .org,
+.discovery .fallback,
+.discovery .slot {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.discovery .hero img[hidden] {
+  display: none;
+}
+.discovery .group,
+.discovery .find input {
+  min-width: 0;
+}
+.discovery .detail {
+  max-height: 90dvh;
+}
+.discovery h1,
+.discovery h2,
+.discovery h3 {
+  font-family: inherit;
+}
+.discovery .daygrid .day {
+  line-height: 1.4;
+}
+.discovery .sheet summary {
+  cursor: pointer;
+}
+.discovery .popover {
+  right: auto;
+  max-width: 100%;
+}
+.discovery .notice {
+  padding-top: 16px;
+}
+@media (min-width: 801px) and (max-width: 940px) {
+  .discovery .trigger,
+  .discovery .trigger > span {
+    gap: 4px;
+  }
+  .discovery .trigger {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .discovery .group:last-child {
+    flex: 1.15;
+  }
+  .discovery .badge {
+    padding: 2px 5px;
+  }
+}
