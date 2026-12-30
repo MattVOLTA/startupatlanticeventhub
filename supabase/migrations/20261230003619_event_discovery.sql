@@ -59,6 +59,12 @@ alter table public.discovery_assessments enable row level security;
 alter table public.discovery_history enable row level security;
 alter table public.discovery_scores enable row level security;
 alter table public.event_labels enable row level security;
+-- Block all ordinary roles even if a later grant or permissive policy is added.
+-- Only the processor bypasses row security through its service role.
+create policy "Processor only" on public.discovery_state as restrictive for all using (false) with check (false);
+create policy "Processor only" on public.discovery_assessments as restrictive for all using (false) with check (false);
+create policy "Processor only" on public.discovery_history as restrictive for all using (false) with check (false);
+create policy "Processor only" on public.discovery_scores as restrictive for all using (false) with check (false);
 revoke all on public.discovery_state, public.discovery_assessments, public.discovery_history,
  public.discovery_scores, public.event_labels from public, anon, authenticated, service_role;
 grant select,insert on public.discovery_scores to service_role;

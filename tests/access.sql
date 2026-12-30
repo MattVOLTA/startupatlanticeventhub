@@ -38,3 +38,20 @@ begin
  end loop;
 end $$;
 rollback;
+
+-- Even a future over-broad read grant and allow rule must not expose trial data.
+begin;
+grant select on discovery_state to authenticated;
+create policy accidental_read on discovery_state for select to authenticated using (true);
+set local role authenticated;
+do $$ begin
+  assert not exists(select from discovery_state), 'Trial controls exposed';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(distinct tablename) from pg_policies
+    where schemaname='public' and tablename in
+      ('discovery_state','discovery_assessments','discovery_history','discovery_scores')
+      and permissive='RESTRICTIVE' and cmd='ALL' and qual='false' and with_check='false')=4;
+end $$;
+rollback;
