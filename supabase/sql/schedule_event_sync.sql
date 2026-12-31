@@ -40,7 +40,8 @@ select
           'Content-Type', 'application/json',
           'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret' limit 1)
         ),
-        body := '{"source":"pg_cron"}'::jsonb
+        body := jsonb_build_object('source','pg_cron','slot',
+          ((now() at time zone 'UTC')-interval '5 minutes')::date)
       ) as request_id;
     $$
   );

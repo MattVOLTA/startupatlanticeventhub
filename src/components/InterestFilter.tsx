@@ -1,4 +1,3 @@
-import React from 'react';
 import { useInterests } from '../hooks/useInterests';
 
 interface InterestFilterProps {

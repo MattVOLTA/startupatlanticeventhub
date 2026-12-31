@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setIsAdmin(true);
       }
-    } catch (error) {
+    } catch {
       // Silently handle - user is simply not an admin
       setIsAdmin(false);
     } finally {

@@ -384,6 +384,10 @@
   padding-top: 14px;
   border-top: 1px solid #e2eae9;
 }
+.discovery .actions .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .discovery .button,
 .discovery .x {
   justify-content: center;

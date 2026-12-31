@@ -1,14 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Event, Interest } from '../types/database';
 import { supabase } from '../lib/supabase';
-import debounce from 'lodash/debounce';
-
-interface FilterState {
-  selectedOrgs: string[];
-  selectedLocations: string[];
-  selectedInterests: string[];
-  selectedEventTypes: string[];
-}
 
 // Define the shape of the event_interests relation returned from the database
 interface EventInterest {

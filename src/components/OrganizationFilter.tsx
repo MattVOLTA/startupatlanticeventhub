@@ -1,4 +1,3 @@
-import React from 'react';
 import { Organization } from '../types/database';
 
 interface OrganizationFilterProps {

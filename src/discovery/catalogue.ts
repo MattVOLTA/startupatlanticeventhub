@@ -28,6 +28,7 @@ export type Listing = {
   venue_address: string | null;
   organization_id: string | null;
   organizations: { id: string; name: string } | null;
+  event_admission?: { state: 'Free' | 'Paid' | 'Free and paid options' | 'Check tickets' } | null;
   event_interests?: { interest_id: string }[];
   event_labels?: { kind: string; label_id: string }[];
 };

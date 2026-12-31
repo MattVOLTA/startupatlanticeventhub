@@ -56,7 +56,7 @@ Deno.test("scheduled import, dry run, credentials, failed writes and switched di
       requests++;
       const url = String(input);
       if (url.startsWith(rest + "/rest/v1/")) {
-        if (failSave && url.includes("/events?") && init?.method === "POST") {
+        if (failSave && url.includes("/rpc/import_occurrence") && init?.method === "POST") {
           return Response.json({}, { status: 400 });
         }
         const headers = new Headers(init?.headers);
@@ -72,6 +72,7 @@ Deno.test("scheduled import, dry run, credentials, failed writes and switched di
         if (eventbriteDown) return Response.json({}, { status: 503 });
         if (url.includes("/organizers/")) {
           return Response.json({
+            pagination: { page_number: 1, page_count: 1, object_count: 1, has_more_items: false },
             events: [{
               name: { text: name },
               description: { text: "a@b.ca https://test.invalid" },
@@ -84,7 +85,7 @@ Deno.test("scheduled import, dry run, credentials, failed writes and switched di
             }],
           });
         }
-        return Response.json({});
+        return Response.json({ modules: [] });
       }
       if (url.includes("api.openai.com")) {
         legacy++;
@@ -197,13 +198,22 @@ Deno.test("scheduled import, dry run, credentials, failed writes and switched di
       id: "new-b",
     }]);
     jump = true;
-    const initial = await (await call()).json();
+    const slot = new Date(now() - 300000).toISOString().slice(0, 10);
+    const initial = await (await call("ok", { source: "pg_cron", slot })).json();
     assert.equal(initial.resumed, true);
     assert.equal(initial.discovery.due, 2);
     assert.equal(spent, 5);
     const before = imports;
     assert.ok(continuation);
     assert.equal(continuation.headers.get("x-cron-secret"), env.CRON_SECRET);
+    const carry = await continuation.clone().json();
+    assert.equal(carry.slot, slot);
+    assert.equal(carry.step, 1);
+    assert.equal(carry.runId, initial.runId);
+    assert.equal(carry.imports.attempted, 1);
+    assert.equal((await call("ok", { ...carry, slot: "2001-12-19" })).status, 409);
+    assert.equal((await call("ok", { ...carry, imports: { ...carry.imports, raw: "private" } })).status, 409);
+    assert.equal((await call("ok", { ...carry, step: -1 })).status, 409);
     const retry = continuation.clone();
     assert.equal((await (await handler(continuation)).json()).discovery.due, 0);
     assert.equal(spent, 6);
