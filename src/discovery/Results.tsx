@@ -62,6 +62,34 @@ export function Dialog({
   );
 }
 
+function Artwork({ src, org }: { src: string | null; org?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!src) return;
+    if (!window.IntersectionObserver) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '80px' });
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, [src]);
+  return (
+    <div className="hero" ref={box}>
+      <span className="fallback">{org}</span>
+      {visible && src && (
+        <img src={src} alt="" onError={(ev) => (ev.currentTarget.hidden = true)} />
+      )}
+    </div>
+  );
+}
+
 type CardProps = { event: Entry; state: Preference; expand?: () => void };
 function Card({ event: e, state, expand }: CardProps) {
   const org = e.organizations?.name,
@@ -87,18 +115,7 @@ function Card({ event: e, state, expand }: CardProps) {
       : null;
   return (
     <>
-      <div className="hero">
-        <span className="fallback">{org}</span>
-        {e.logo_url && (
-          <img
-            key={e.logo_url}
-            src={e.logo_url}
-            loading="lazy"
-            alt=""
-            onError={(ev) => (ev.currentTarget.hidden = true)}
-          />
-        )}
-      </div>
+      <Artwork key={e.logo_url} src={e.logo_url} org={org} />
       <div className="body">
         <div className="date">
           <Calendar size={16} />
@@ -154,7 +171,7 @@ function Card({ event: e, state, expand }: CardProps) {
           )}
         </div>
         <div className="actions">
-          <b>{e.is_free ? 'Free' : 'Paid'}</b>
+          <b>{e.event_admission?.state ?? 'Check tickets'}</b>
           {link && (
             <a {...link} className="button" onClick={() => track('event_registration_click')}>
               Register <ArrowUpRight size={16} />

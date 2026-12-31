@@ -17,7 +17,8 @@
     "test-fix": "node scripts/fix-validation-test.js",
     "dry-run": "node scripts/dry-run-test.js",
     "test": "node --test tests/site-addresses.test.mjs tests/catalogue.test.mjs tests/current.test.mjs",
-    "test:discovery": "node --test tests/rules.test.mjs tests/browser.test.mjs"
+    "test:discovery": "node --test tests/rules.test.mjs tests/browser.test.mjs",
+    "verify:offline": "bash tests/verify.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.7",

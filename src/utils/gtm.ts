@@ -3,7 +3,7 @@
 // Define the window dataLayer
 declare global {
   interface Window {
-    dataLayer: any[];
+    dataLayer: unknown[];
   }
 }
 
@@ -18,7 +18,7 @@ export const initDataLayer = (): void => {
  * Push an event to the dataLayer
  * @param event - The event object to push to the dataLayer
  */
-export const pushEvent = (event: Record<string, any>): void => {
+export const pushEvent = (event: Record<string, unknown>): void => {
   initDataLayer();
   window.dataLayer.push(event);
 };
@@ -43,7 +43,7 @@ export const trackPageView = (pageTitle: string, pagePath: string = window.locat
  * @param eventName - The name of the event
  * @param eventParams - Additional parameters for the event
  */
-export const trackEvent = (eventName: string, eventParams: Record<string, any> = {}): void => {
+export const trackEvent = (eventName: string, eventParams: Record<string, unknown> = {}): void => {
   pushEvent({
     event: eventName,
     ...eventParams

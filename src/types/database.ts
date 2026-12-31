@@ -23,6 +23,8 @@ export interface Event {
   end_date: string;
   organization_id: string;
   is_virtual: boolean;
+  is_online: boolean;
+  price?: number | null;
   is_free: boolean;
   status: string;
   venue_name: string | null;
@@ -73,4 +75,4 @@ export interface Database {
       };
     };
   };
-}</content>
+}

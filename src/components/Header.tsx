@@ -1,4 +1,3 @@
-import React from 'react';
 import { HeaderSearch } from './HeaderSearch';
 import { Logo } from './Logo';
 import { Calendar, LayoutGrid } from 'lucide-react';

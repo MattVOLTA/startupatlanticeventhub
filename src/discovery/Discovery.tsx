@@ -59,11 +59,12 @@ async function load() {
   const { data: legacy, error } = await supabase.from('interests').select('id,name');
   if (error || !legacy) throw Error('Interest list unavailable');
   let count: number | null = null;
-  do {
+  let admission = true;
+  while (true) {
     const page = await supabase
       .from('events')
       .select(
-        `id,name,description,start_date,end_date,url,is_online,is_free,venue_name,venue_address,venue_city,logo_url,organization_id,organizations!events_organization_id_fkey(id,name),${assignments}`,
+        `id,name,description,start_date,end_date,url,is_online,is_free,venue_name,venue_address,venue_city,logo_url,organization_id,organizations!events_organization_id_fkey(id,name),${assignments}${admission ? ",event_admission(state)" : ""}`,
         { count: 'exact' },
       )
       .eq('is_shareable', true)
@@ -71,11 +72,19 @@ async function load() {
       .order('start_date')
       .order('id')
       .range(rows.length, rows.length + 499);
+    if (admission && page.error) {
+      // Admission may have been withdrawn while this build was cached.
+      admission = false;
+      rows.length = 0;
+      count = null;
+      continue;
+    }
     if (page.error || !page.data || (!page.data.length && (rows.length || page.count)))
       throw Error('Events unavailable');
     count = page.count;
     rows.push(...(page.data as unknown as Listing[]));
-  } while (count !== null && rows.length < count);
+    if (count === null || rows.length >= count) break;
+  }
   const data = catalogue(rows, published ? undefined : new Map(legacy.map(({ id, name }) => [id, name])));
   if (data.events.length !== rows.length || (count !== null && rows.length !== count))
     throw Error('Event catalogue changed while loading');
