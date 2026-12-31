@@ -2,6 +2,14 @@
 
 The redesigned homepage uses existing public interests by default. Networking remains an interest. The Event Type menu stays hidden until publication. Attendance, Location and Organization use current event details. Set `VITE_EVENT_DISCOVERY=false` to build the previous homepage. Only after separate approval and publication can a new build use `VITE_EVENT_DISCOVERY=published`. During the comparison, keep publication off and verify that the public label count stays at zero.
 
+## Private trial update, 31 December 2026 UTC
+
+The first 58 listings are the comparison baseline. The original 46 and the 12 Canadian Intellectual Property Office sessions were used to tune the rules. They do not count as fresh validation. The approved revision changes only Data-Driven Decision Making, Technology & Innovation and Workshop. Gemini Decision 2 still evaluates 19 interests and eight Event Types at 80%. The public site continues to use OpenAI.
+
+Keep the original reference pack intact. The revised questions have SHA-256 prefix `33e7da6c284c`. Pair them with the `refined_trial` migration. Before the daily run, verify trial mode, no active work, and no new work for unchanged listings. The migration preserves completed current results from both previous batches. New listings and material edits receive the new revision. Logo-only edits do not. Do not deploy an old question set over the new revision. To revert, restore the preceding processor and catalogue together while idle and reconcile the affected results before resuming.
+
+For the next comparison, use previously unseen event IDs. Report repeat sessions of an existing agenda separately. Match the saved revision to both outputs and check for missing groups before comparing. Keep trial scores and results private. Reconcile any mixed rule versions before considering a public change.
+
 ## Operating sequence
 
 1. Follow [issue 7](https://github.com/MattVOLTA/startupatlanticeventhub/issues/7) before any release. Inventory all holders of privileged access. Isolate any other privileged application first. Record security and performance advisors and grants before applying the additive migration. Confirm anonymous and signed-in readers can only read eligible labels, and compare advisors after migration. Only the event processor may see working scores or publish. Local comparison uses the public Supabase key and server-side OpenAI credentials.

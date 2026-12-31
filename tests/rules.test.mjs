@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const dir = 'supabase/functions/sync-events/';
-const questions = JSON.parse(readFileSync(process.env.PACK + '/questions.json'));
+const original = JSON.parse(readFileSync(process.env.PACK + '/questions.json'));
+const questions = JSON.parse(readFileSync(dir + 'questions.json'));
 const event = {
   name: 'A',
   organization_name: 'B',
@@ -22,7 +23,7 @@ const rules = () => import('../supabase/functions/sync-events/decision.ts');
 test('pinned approved rules and labels', () => {
   for (const [file, hash] of [
     ['labels', 'da61725f6c54198bead4f13345258e2ef5b0e1e0011f1b10a5fb0b1b3875e463'],
-    ['questions', 'e0b834788370a17b9b27d1968ef90bc0066e35e80214abb0bd1cec044d3b4590'],
+    ['questions', '33e7da6c284c6059c016d014776e2aa2b2187b77803e8d24c383ae5bc78820a6'],
   ])
     assert.equal(
       createHash('sha256')
@@ -30,6 +31,9 @@ test('pinned approved rules and labels', () => {
         .digest('hex'),
       hash,
     );
+  assert.deepEqual(keys, Object.keys(original));
+  assert.deepEqual(keys.filter(k => JSON.stringify(original[k]) !== JSON.stringify(questions[k])),
+    ['interest_4', 'interest_17', 'format_0']);
   assert.match(questions.interest_6.criteria.true_description, /banking/);
   assert.ok(!keys.includes('interest_12'));
 });

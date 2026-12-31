@@ -33,10 +33,10 @@
   },
   "interest_4": {
     "type": "noul",
-    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Business decisions based on data or performance metrics. A single clear agenda item qualifies.",
+    "instructions": "Does any part of the agenda teach evidence-based decision making, including using research to identify trends, gaps or competitive opportunities? A secondary learning outcome is enough.",
     "criteria": {
-      "true_description": "Attendees work with, or learn to use, analytics, measurement, research data or performance indicators to guide decisions.",
-      "false_description": "Data, insights, technology or efficiency are mentioned without an analytical activity."
+      "true_description": "Attendees learn to use data, performance metrics or research findings to guide a decision. This includes competitive intelligence, spotting trends and gaps in research, or choosing directions for research and development based on evidence. The evidence may be qualitative.",
+      "false_description": "A routine lookup to verify one fact or fill a form is insufficient. Exclude incidental references to data or insights without a use for those findings."
     }
   },
   "interest_5": {
@@ -129,10 +129,10 @@
   },
   "interest_17": {
     "type": "noul",
-    "instructions": "Does the listing explicitly offer this topic or activity as a main or secondary part of the event? Technology adoption, innovation or commercialization. A single clear agenda item qualifies.",
+    "instructions": "Does the event teach, demonstrate or apply a technology, an innovation method or a commercialisation process? A single concrete secondary activity qualifies.",
     "criteria": {
-      "true_description": "A concrete technology, such as AI, digital tools, automation or scientific innovation, is studied, demonstrated, commercialized or applied.",
-      "false_description": "An event is merely held online, hosted by a tech company or aimed at innovative businesses."
+      "true_description": "Include learning to use AI, automation or other digital tools, developing or commercialising new technology, and using technical research to find innovation gaps or guide new R&D. Teaching a method for discovering what to invent or develop next qualifies.",
+      "false_description": "Exclude online delivery, a technology audience, or a general reference to innovation. Legal protection, ownership, registration or filing alone does not teach innovation."
     }
   },
   "interest_18": {
@@ -153,10 +153,10 @@
   },
   "format_0": {
     "type": "noul",
-    "instructions": "Does this event offer the following format, either alone or alongside other formats? Workshop. Use the activity described in the listing.",
+    "instructions": "Is this event advertised as a workshop OR does it teach a practical skill through guided instruction? Either qualifies. Workshop and Webinar can both apply.",
     "criteria": {
-      "true_description": "The listing advertises a workshop, practical training or a facilitated session for learning or practising a specific skill. An online workshop qualifies.",
-      "false_description": "It is just a talk, general information session, exercise class, consultation, showcase, or social gathering without workshop activity."
+      "true_description": "Include any session explicitly called a workshop in its own title or description. Also include practical training, guided practice, or a step-by-step walkthrough showing how to complete a specific task and avoid common errors. Online delivery qualifies.",
+      "false_description": "Exclude a general talk, information session, panel, consultation, exercise class or social gathering without workshop content. A mention of a separate past workshop does not count."
     }
   },
   "format_1": {
