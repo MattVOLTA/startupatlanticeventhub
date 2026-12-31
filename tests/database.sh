@@ -49,7 +49,9 @@ cycle() {
 }
 sql -f tests/upgrade.sql
 sql -f supabase/migrations/*event_admission.sql -f supabase/migrations/*refresh.sql
-sql -f tests/upgraded.sql -f tests/access.sql -f tests/transactions.sql -f tests/admission.sql
+sql -f tests/upgraded.sql -f tests/trial_seed.sql
+sql -f supabase/migrations/*refined_trial.sql -f tests/refined_trial.sql
+sql -f tests/access.sql -f tests/transactions.sql -f tests/admission.sql
 start
 checked 1 node --test tests/service.test.mjs
 handler tests/handler.test.ts
